@@ -917,6 +917,7 @@ function startRun() {
   updateCop();
   $('#overlay').classList.add('hide');
   $('#overlay').classList.remove('prep');
+  $('#copWrap').style.display = '';
   Audio1.sirenOn(false);
   banner('GO GO GO!', 'يلا بينا');
 }
@@ -924,6 +925,7 @@ function startRun() {
 function finish(win) {
   if (S.mode !== 'run') return;
   S.mode = win ? 'win' : 'busted';
+  var cw1 = document.getElementById('copWrap'); if (cw1) cw1.style.display = 'none';
   Audio1.sirenOn(false);
   Audio1.engine(S.rpm, 0, false);
   var best = store.get('best', 0);
@@ -951,6 +953,7 @@ function finish(win) {
 /* ---------------- prep ---------------- */
 function showPrep() {
   S.mode = 'prep';
+  var cw = document.getElementById('copWrap'); if (cw) cw.style.display = 'none';
   S.prep = { ignited: false, holdT: 0, revs: 0, t: 0, done: false };
   S.speed = 0; S.gear = 1; S.rpm = 0; S.rivals = 0; S.cop = 0; S.combo = 0; S.score = 0;
   S.chapter = -1; S.air = 0; S.tunnel = false; S.bend = 0; S.shake = 0;
@@ -1024,6 +1027,7 @@ function prepPress(kind) {
 /* ---------------- title ---------------- */
 function showTitle() {
   S.mode = 'title';
+  var cw0 = document.getElementById('copWrap'); if (cw0) cw0.style.display = 'none';
   var best = store.get('best', 0);
   var html = '';
   html += '<div class="logo">GET<span>AWAY</span></div>';
@@ -1103,6 +1107,8 @@ function updateRun(dt) {
   }
 
   // speed / rpm
+  var gearCap = [0, 62, 112, 165, 215, 300][clamp(S.gear, 1, 5)];
+  if (S.speed > gearCap) S.speed = Math.max(gearCap, S.speed - (S.speed - gearCap) * dt * 2.6);
   var decay = 2.2 + S.speed * 0.010;
   if (S.stopAt != null) { decay += 90; }
   S.speed = Math.max(0, S.speed - decay * dt);
